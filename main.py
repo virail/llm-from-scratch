@@ -1,7 +1,8 @@
 import math
 # Applied on a row?
-# should I actually not mutate?
+# returns immutable row
 def softmax(A):
+    O = [0 for _ in range(len(A))]
     biggest = A[0]
     # Max
     for a in A:
@@ -13,15 +14,15 @@ def softmax(A):
         val = A[i] - biggest
         # exponent
         val = math.e**val
-        A[i] = val
+        O[i] = val
         # running total
         total += val
 
     for i in range(0, len(A)):
-        A[i] /= total
-        A[i] = round(A[i], 3)
+        O[i] /= total
+        O[i] = round(O[i], 4)
 
-    return A
+    return O
     
 print(softmax([2, 0, -1]))
 
@@ -71,3 +72,32 @@ def matmul(A, B):
 print(matmul([[1,0,0],[0,1,0],[0,0,1]], [[1,2,3,4,5],[6,7,8,9,10]]))
 print(matmul([[2,0,0],[0,1,0],[0,0,1]], [[1,2,3,4,5],[6,7,8,9,10],[11,12,13,14,15]]))
 
+# swaps rows with columns
+def transpose(A):
+    # so the diagonal stays the same A[0][0], A[1][1], ...
+    # we get A[1][0] -> A[0][1]
+    # A[2][3] -> A[3][2]
+    B = [[0 for _ in range(len(A))] for _ in range(len(A[0]))]
+    for i, row in enumerate(A):
+        for j in range(len(B)):
+            B[j][i] = row[j]
+
+    return B
+
+print(transpose([[1,0,0],[3,1,0],[0,9,1]]))
+
+def attention(Q, K, V):
+    # first step we matmul Q . Kt (transposed)
+    # then we softmax that?
+    # then we matmul the result with V
+    # that is the output
+    first = matmul(Q,transpose(K))
+    print(first)
+    soft = [0 for _ in range(len(first))]
+    for i, row in enumerate(first):
+        soft[i] = softmax(row)
+    print(soft)
+    output = matmul(soft, V)
+    return output
+
+print(attention([[1,0,1,0],[0,1,0,1],[1,1,0,0]], [[1,0,1,1],[0,1,1,0],[1,1,0,0],[0,0,1,1],[1,0,0,1]], [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1],[1,1,1,1]]))
